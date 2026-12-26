@@ -89,6 +89,13 @@ class ViaWorkaroundTest {
 
     @Test
     void throwsUnexpectedSendFailures() {
+        assertUnexpectedFailurePropagates(
+                new InformativeException(new IllegalStateException("serialization failed")));
+        assertUnexpectedFailurePropagates(
+                new InformativeException(new NoSuchElementException("unrelated lookup failed")));
+    }
+
+    private static void assertUnexpectedFailurePropagates(InformativeException failure) {
         ViaManager viaManager = Mockito.mock(ViaManager.class);
         ConnectionManager connectionManager = Mockito.mock(ConnectionManager.class);
         UserConnection connection = Mockito.mock(UserConnection.class);
@@ -99,8 +106,7 @@ class ViaWorkaroundTest {
         Mockito.when(connectionManager.getConnectedClient(PLAYER_ID)).thenReturn(connection);
         Mockito.when(connection.getProtocolInfo()).thenReturn(protocolInfo);
         Mockito.when(protocolInfo.protocolVersion()).thenReturn(ProtocolVersion.v1_12_2);
-        Mockito.doThrow(new InformativeException(new IllegalStateException("serialization failed")))
-                .when(packet).send(Protocol1_16To1_15_2.class);
+        Mockito.doThrow(failure).when(packet).send(Protocol1_16To1_15_2.class);
 
         try (MockedStatic<Via> via = Mockito.mockStatic(Via.class);
              MockedStatic<PacketWrapper> wrapper = Mockito.mockStatic(PacketWrapper.class)) {

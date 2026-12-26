@@ -67,8 +67,9 @@ public final class ViaWorkaround {
     }
 
     private static boolean hasMissingProtocolCause(Throwable thrown) {
+        String missingProtocol = Protocol1_16To1_15_2.class.getName();
         for (Throwable cause = thrown; cause != null; cause = cause.getCause()) {
-            if (cause instanceof NoSuchElementException) {
+            if (cause instanceof NoSuchElementException && missingProtocol.equals(cause.getMessage())) {
                 return true;
             }
         }
